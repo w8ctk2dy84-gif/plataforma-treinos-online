@@ -3,284 +3,357 @@ let appState = {
     user: null,
     isPaid: false,
     currentPlan: null,
-    userResponses: {},
-    selectedCategory: 'all'
-};
-
-// Vídeos disponíveis (estrutura de exemplo)
-const videosDatabase = {
-    aerobicos: [
-        { id: 1, title: 'Treino Aeróbico 20 min', category: 'aerobicos', driveId: 'VIDEO_ID_1', description: 'Treino cardio completo' },
-        { id: 2, title: 'HIIT - 30 min', category: 'aerobicos', driveId: 'VIDEO_ID_2', description: 'Alta intensidade' }
-    ],
-    musculacao: [
-        { id: 3, title: 'Peito e Tríceps', category: 'musculacao', driveId: 'VIDEO_ID_3', description: 'Treino completo de peito' },
-        { id: 4, title: 'Costas e Bíceps', category: 'musculacao', driveId: 'VIDEO_ID_4', description: 'Desenvolvimento de costas' }
-    ],
-    yoga: [
-        { id: 5, title: 'Yoga Iniciante', category: 'yoga', driveId: 'VIDEO_ID_5', description: 'Perfeito para começar' },
-        { id: 6, title: 'Yoga Avançado', category: 'yoga', driveId: 'VIDEO_ID_6', description: 'Poses desafiantes' }
-    ],
-    danca: [
-        { id: 7, title: 'Dança Fitness', category: 'danca', driveId: 'VIDEO_ID_7', description: 'Divertido e calorias' },
-        { id: 8, title: 'Dança Latina', category: 'danca', driveId: 'VIDEO_ID_8', description: 'Ritmo e movimento' }
-    ],
-    'em-casa': [
-        { id: 9, title: 'Treino em Casa 20 min', category: 'em-casa', driveId: 'VIDEO_ID_9', description: 'Sem equipamento' },
-        { id: 10, title: 'Treino Funcional 30 min', category: 'em-casa', driveId: 'VIDEO_ID_10', description: 'Força e mobilidade' }
-    ],
-    nutricao: [
-        { id: 11, title: 'Nutrição Básica', category: 'nutricao', driveId: 'VIDEO_ID_11', description: 'Fundamentos' },
-        { id: 12, title: 'Plano Alimentar', category: 'nutricao', driveId: 'VIDEO_ID_12', description: 'Customizado para você' }
-    ]
+    planExpiry: null,
+    questionnnaireCompleted: false,
+    workoutsCompleted: 0
 };
 
 // Inicializar aplicação
 document.addEventListener('DOMContentLoaded', function() {
     initApp();
+    setupEventListeners();
 });
 
+// Inicialização
 function initApp() {
-    // Carregar estado do localStorage
-    const savedState = localStorage.getItem('appState');
-    if (savedState) {
-        appState = JSON.parse(savedState);
+    // Verificar se usuário está logado
+    const savedUser = localStorage.getItem('tropaCunhaUser');
+    if (savedUser) {
+        appState.user = JSON.parse(savedUser);
+        showUserDashboard();
+    } else {
+        showAuthSection();
     }
-
-    // Verificar autenticação
-    checkAuth();
-
-    // Event Listeners
-    setupEventListeners();
 }
 
+// Setup de Event Listeners
 function setupEventListeners() {
     // Login
-    document.getElementById('loginBtn').addEventListener('click', openLoginModal);
-    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('loginBtn').addEventListener('click', () => openModal('loginModal'));
+    document.getElementById('signupBtn').addEventListener('click', () => openModal('signupModal'));
 
-    // Register
-    document.getElementById('registerForm').addEventListener('submit', handleRegister);
+    // Forms
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('signupForm').addEventListener('submit', handleSignup);
+    document.getElementById('questionnaireForm').addEventListener('submit', handleQuestionnaire);
 
     // Logout
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', handleLogout);
-    }
+    document.getElementById('logoutBtn').addEventListener('click', logout);
 
-    // Planos
-    window.selectPlan = selectPlan;
-    window.filterCategory = filterCategory;
-    window.openPlayer = openPlayer;
-    window.closePlayer = closePlayer;
-    window.closeLoginModal = closeLoginModal;
-    window.toggleSignupForm = toggleSignupForm;
+    // Modals
+    window.addEventListener('click', function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = 'none';
+        }
+    });
 }
 
-function checkAuth() {
-    // Verificar se usuário está autenticado
-    const token = localStorage.getItem('userToken');
+// ========== AUTENTICAÇÃO ==========
 
-    if (token) {
-        appState.user = JSON.parse(localStorage.getItem('user'));
-        showMainContent();
-    } else {
-        showWelcomeScreen();
-    }
-}
-
-function showWelcomeScreen() {
-    document.getElementById('welcomeScreen').style.display = 'block';
-    document.getElementById('mainContent').style.display = 'none';
-}
-
-function showMainContent() {
-    document.getElementById('welcomeScreen').style.display = 'none';
-    document.getElementById('mainContent').style.display = 'block';
-    document.getElementById('loginBtn').style.display = 'none';
-    document.getElementById('logoutBtn').style.display = 'inline-block';
-    document.getElementById('userName').textContent = `Olá, ${appState.user.name}!`;
-}
-
-function openLoginModal() {
-    document.getElementById('loginModal').classList.add('active');
-}
-
-function closeLoginModal() {
-    document.getElementById('loginModal').classList.remove('active');
-    document.getElementById('loginForm').reset();
-    document.getElementById('registerForm').reset();
-    document.getElementById('signupForm').style.display = 'none';
-}
-
-function toggleSignupForm() {
-    const form = document.getElementById('signupForm');
-    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-}
-
-async function handleLogin(e) {
+function handleLogin(e) {
     e.preventDefault();
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
 
-    try {
-        // Aqui você integraria com Supabase
-        // const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
-        // Para agora, simulamos o login
+    // Simular login (em produção seria com Supabase)
+    if (email && password) {
         const user = {
-            id: Math.random(),
+            id: Date.now(),
             name: email.split('@')[0],
             email: email,
-            createdAt: new Date()
+            createdAt: new Date().toISOString()
         };
 
         appState.user = user;
-        localStorage.setItem('userToken', 'token_' + user.id);
-        localStorage.setItem('user', JSON.stringify(user));
-        localStorage.setItem('appState', JSON.stringify(appState));
+        localStorage.setItem('tropaCunhaUser', JSON.stringify(user));
 
-        closeLoginModal();
-        showMainContent();
-    } catch (error) {
-        alert('Erro no login: ' + error.message);
+        closeModal('loginModal');
+        showUserDashboard();
+        showNotification('Login realizado com sucesso!');
     }
 }
 
-async function handleRegister(e) {
+function handleSignup(e) {
     e.preventDefault();
-    const name = document.getElementById('regName').value;
-    const email = document.getElementById('regEmail').value;
-    const password = document.getElementById('regPassword').value;
-    const plan = document.getElementById('plan').value;
+    const name = document.getElementById('signupName').value;
+    const email = document.getElementById('signupEmail').value;
+    const phone = document.getElementById('signupPhone').value;
+    const password = document.getElementById('signupPassword').value;
+    const password2 = document.getElementById('signupPassword2').value;
 
-    try {
-        // Aqui você integraria com Supabase
-        // const { data, error } = await supabase.auth.signUp({ email, password });
-
-        // Para agora, simulamos o registro
-        const user = {
-            id: Math.random(),
-            name: name,
-            email: email,
-            plan: plan,
-            createdAt: new Date()
-        };
-
-        appState.user = user;
-        appState.currentPlan = plan;
-
-        if (plan !== 'free') {
-            // Redirecionar para Stripe
-            redirectToStripe(plan);
-        } else {
-            localStorage.setItem('userToken', 'token_' + user.id);
-            localStorage.setItem('user', JSON.stringify(user));
-            localStorage.setItem('appState', JSON.stringify(appState));
-            closeLoginModal();
-            showMainContent();
-        }
-    } catch (error) {
-        alert('Erro no registro: ' + error.message);
+    if (password !== password2) {
+        showError('signupError', 'As senhas não conferem');
+        return;
     }
+
+    const user = {
+        id: Date.now(),
+        name: name,
+        email: email,
+        phone: phone,
+        createdAt: new Date().toISOString()
+    };
+
+    appState.user = user;
+    localStorage.setItem('tropaCunhaUser', JSON.stringify(user));
+
+    closeModal('signupModal');
+    showPlans();
+    showNotification('Conta criada com sucesso!');
 }
 
-function handleLogout() {
+function logout() {
     appState.user = null;
-    appState.isPaid = false;
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('user');
-    localStorage.setItem('appState', JSON.stringify(appState));
-    document.getElementById('loginBtn').style.display = 'inline-block';
-    document.getElementById('logoutBtn').style.display = 'none';
-    showWelcomeScreen();
+    localStorage.removeItem('tropaCunhaUser');
+    location.reload();
 }
 
-function selectPlan(planType) {
-    alert(`Plano selecionado: ${planType}\n\nRedirecionando para pagamento...`);
-    // Integração com Stripe será feita aqui
-    if (planType === 'free') {
+// ========== INTERFACE ==========
+
+function showAuthSection() {
+    document.getElementById('userSection').style.display = 'none';
+    document.getElementById('authSection').style.display = 'flex';
+    document.getElementById('dashboardSection').style.display = 'none';
+}
+
+function showUserDashboard() {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('userSection').style.display = 'flex';
+    document.getElementById('userName').textContent = appState.user.name;
+    document.getElementById('dashboardSection').style.display = 'block';
+    document.getElementById('plansSection').style.display = 'none';
+
+    // Carregar dados do usuário
+    loadUserData();
+}
+
+function showPlans() {
+    document.getElementById('plansSection').style.display = 'block';
+    window.scrollTo(0, document.getElementById('plansSection').offsetTop - 100);
+}
+
+function loadUserData() {
+    // Carregar dados do usuário do localStorage ou Supabase
+    const savedPlan = localStorage.getItem('tropaCunhaPlan');
+    if (savedPlan) {
+        const plan = JSON.parse(savedPlan);
+        appState.currentPlan = plan.name;
+        appState.planExpiry = plan.expiry;
         appState.isPaid = true;
-        appState.currentPlan = 'free';
-        showMainContent();
-    } else {
-        redirectToStripe(planType);
+
+        document.getElementById('currentPlan').textContent = `${plan.name} - Válido até ${new Date(plan.expiry).toLocaleDateString('pt-BR')}`;
+        document.getElementById('planExpiry').textContent = `Próxima renovação: ${new Date(plan.expiry).toLocaleDateString('pt-BR')}`;
+    }
+
+    // Carregar treinos completados
+    const completedWorkouts = localStorage.getItem('tropaCunhaCompleted') || '0';
+    appState.workoutsCompleted = parseInt(completedWorkouts);
+    document.getElementById('workoutsCompleted').textContent = appState.workoutsCompleted;
+
+    // Se não respondeu questionário, mostrar
+    const questionnaire = localStorage.getItem('tropaCunhaQuestionnaire');
+    if (!questionnaire && appState.isPaid) {
+        setTimeout(() => {
+            showNotification('Complete sua avaliação física para receber treinos personalizados!');
+            document.getElementById('questionnaireSection').style.display = 'block';
+        }, 500);
     }
 }
 
-function redirectToStripe(planType) {
-    // Aqui você integra com Stripe
-    console.log('Redirecionando para Stripe para plano:', planType);
-    // Exemplo:
-    // const stripe = Stripe('sua_chave_publica');
-    // stripe.redirectToCheckout({ sessionId: response.sessionId });
+// ========== PLANOS E PAGAMENTO ==========
+
+function selectPlan(planKey) {
+    if (!appState.user) {
+        openModal('loginModal');
+        return;
+    }
+
+    const plan = PLANS[planKey];
+
+    if (planKey === 'free') {
+        activateFreePlan();
+        return;
+    }
+
+    // Redirecionar para Stripe
+    processPayment(planKey, appState.user.email, appState.user.id);
 }
 
-function filterCategory(category) {
-    appState.selectedCategory = category;
+function activateFreePlan() {
+    const plan = {
+        name: 'Gratuito',
+        price: 0,
+        expiry: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()
+    };
 
-    // Atualizar botões
-    document.querySelectorAll('.category-btn').forEach(btn => {
-        btn.classList.remove('active');
+    localStorage.setItem('tropaCunhaPlan', JSON.stringify(plan));
+    appState.isPaid = true;
+    appState.currentPlan = 'Gratuito';
+
+    showUserDashboard();
+    showNotification('Parabéns! Acesso ativado!');
+}
+
+// ========== QUESTIONÁRIO ==========
+
+function handleQuestionnaire(e) {
+    e.preventDefault();
+
+    const goal = document.getElementById('goal')?.value || document.querySelector('select[name="goal"]').value;
+    const daysPerWeek = document.getElementById('days_per_week')?.value || document.querySelector('select[name="days_per_week"]').value;
+    const experienceLevel = document.getElementById('experience_level')?.value || document.querySelector('select[name="experience_level"]').value;
+    const injuries = document.getElementById('injuries')?.value || document.querySelector('textarea[name="injuries"]').value;
+
+    const questionnaire = {
+        goal,
+        daysPerWeek,
+        experienceLevel,
+        injuries,
+        completedAt: new Date().toISOString()
+    };
+
+    // Salvar no localStorage (em produção seria em Supabase)
+    localStorage.setItem('tropaCunhaQuestionnaire', JSON.stringify(questionnaire));
+
+    // Gerar treino personalizado
+    generatePersonalizedWorkout(questionnaire);
+
+    document.getElementById('questionnaireSection').style.display = 'none';
+    showNotification('Avaliação salva! Seu treino foi gerado!');
+}
+
+function generatePersonalizedWorkout(questionnaire) {
+    // Algoritmo simples de geração de treino
+    const workouts = [];
+
+    // Baseado no objetivo
+    const exercisesByGoal = {
+        muscle_gain: ['Supino Reto', 'Agachamento', 'Rosca Bícepe', 'Crucifixo', 'Leg Press'],
+        fat_loss: ['Corrida', 'HIIT', 'Pular Corda', 'Burpees', 'Mountain Climbers'],
+        endurance: ['Corrida Longa', 'Natação', 'Ciclismo', 'Remo', 'Dança'],
+        general_fitness: ['Supino', 'Agachamento', 'Flexão', 'Prancha', 'Caminhada']
+    };
+
+    const exercises = exercisesByGoal[questionnaire.goal] || exercisesByGoal.general_fitness;
+
+    // Criar schedule de treino
+    for (let i = 0; i < parseInt(questionnaire.daysPerWeek); i++) {
+        workouts.push({
+            day: i + 1,
+            exercises: exercises.slice(0, 4),
+            sets: questionnaire.experienceLevel === 'beginner' ? 3 : 4,
+            reps: questionnaire.experienceLevel === 'beginner' ? '12-15' : '8-12',
+            restSeconds: 60
+        });
+    }
+
+    localStorage.setItem('tropaCunhaWorkoutPlan', JSON.stringify(workouts));
+}
+
+// ========== TREINOS ==========
+
+function showWorkoutModal() {
+    const workoutPlan = localStorage.getItem('tropaCunhaWorkoutPlan');
+
+    if (!workoutPlan) {
+        showNotification('Complete a avaliação física primeiro!');
+        return;
+    }
+
+    const workouts = JSON.parse(workoutPlan);
+    const today = new Date().getDay();
+    const todayWorkout = workouts[Math.min(today, workouts.length - 1)];
+
+    let content = `<div class="workout-details">`;
+    content += `<h3>Dia ${todayWorkout.day} - Treino</h3>`;
+    content += `<p><strong>Séries:</strong> ${todayWorkout.sets}</p>`;
+    content += `<p><strong>Repetições:</strong> ${todayWorkout.reps}</p>`;
+    content += `<p><strong>Descanso:</strong> ${todayWorkout.restSeconds}s</p>`;
+
+    content += `<div class="exercises-list">`;
+    todayWorkout.exercises.forEach((exercise, index) => {
+        content += `<div class="exercise-item">
+            <input type="checkbox" id="ex_${index}">
+            <label for="ex_${index}">${exercise}</label>
+        </div>`;
     });
-    event.target.classList.add('active');
+    content += `</div>`;
 
-    // Renderizar vídeos
-    renderVideos();
+    document.getElementById('workoutContent').innerHTML = content;
+    openModal('workoutModal');
 }
 
-function renderVideos() {
-    const grid = document.getElementById('videosGrid');
-    grid.innerHTML = '';
+function completeWorkout() {
+    // Marcar treino como completo
+    appState.workoutsCompleted++;
+    localStorage.setItem('tropaCunhaCompleted', appState.workoutsCompleted.toString());
+    document.getElementById('workoutsCompleted').textContent = appState.workoutsCompleted;
 
-    let videos = [];
-    if (appState.selectedCategory === 'all') {
-        videos = Object.values(videosDatabase).flat();
-    } else {
-        videos = videosDatabase[appState.selectedCategory] || [];
+    closeModal('workoutModal');
+    showNotification('Treino marcado como completo! 🎉');
+}
+
+// ========== MODAIS ==========
+
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = 'flex';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function toggleForm(hideModal, showModal) {
+    closeModal(hideModal);
+    openModal(showModal);
+}
+
+// ========== UTILIDADES ==========
+
+function showNotification(message) {
+    // Criar notificação simples
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background-color: var(--success, #34a853);
+        color: white;
+        padding: 16px 24px;
+        border-radius: 8px;
+        z-index: 1000;
+        animation: slideIn 0.3s ease;
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+function showError(elementId, message) {
+    const errorElement = document.getElementById(elementId);
+    if (errorElement) {
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
     }
-
-    videos.forEach(video => {
-        const card = document.createElement('div');
-        card.className = 'video-card';
-        card.onclick = () => openPlayer(video);
-        card.innerHTML = `
-            <div class="video-thumbnail">🎥</div>
-            <div class="video-info">
-                <h3>${video.title}</h3>
-                <p>${video.description}</p>
-            </div>
-        `;
-        grid.appendChild(card);
-    });
 }
 
-function openPlayer(video) {
-    const modal = document.getElementById('playerModal');
-    document.getElementById('videoTitle').textContent = video.title;
-    document.getElementById('videoDescription').textContent = video.description;
-
-    // Construir URL do Google Drive para embed
-    const iframeUrl = `https://drive.google.com/file/d/${video.driveId}/preview`;
-    document.getElementById('videoFrame').src = iframeUrl;
-
-    modal.classList.add('active');
-}
-
-function closePlayer() {
-    document.getElementById('playerModal').classList.remove('active');
-    document.getElementById('videoFrame').src = '';
-}
-
-// Fechar modal ao clicar fora
-window.addEventListener('click', function(event) {
-    const modal = document.getElementById('playerModal');
-    if (event.target === modal) {
-        closePlayer();
+// Função para rolar até planos
+function showPlans() {
+    if (!appState.user) {
+        openModal('loginModal');
+        return;
     }
-});
+    document.getElementById('plansSection').style.display = 'block';
+    setTimeout(() => {
+        document.getElementById('plansSection').scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+}
 
-// Salvar estado periodicamente
-setInterval(() => {
-    localStorage.setItem('appState', JSON.stringify(appState));
-}, 5000);
+// Log inicial
+console.log('🏋️ Tropa do Cunha - App Iniciado');
+console.log('Versão: 1.0.0');

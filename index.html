@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tropa do Cunha Fitness - Plataforma de Treinos Online</title>
+    <title>Tropa do Cunha — treinos de musculação online</title>
     <link rel="stylesheet" href="styles/style.css">
     <!-- Stripe JS -->
     <script src="https://js.stripe.com/v3/"></script>
@@ -14,203 +14,290 @@
         <nav class="navbar">
             <div class="container">
                 <div class="logo">
-                    <h1>🏋️ Tropa do Cunha Fitness</h1>
+                    <span class="logo-icon">🏋️</span>
+                    <h1>TROPA <span class="highlight">DO CUNHA</span></h1>
                 </div>
                 <div class="nav-right">
-                    <span id="userName" class="user-name"></span>
-                    <button id="logoutBtn" class="btn btn-logout" style="display:none;">Sair</button>
-                    <button id="loginBtn" class="btn btn-primary">Entrar</button>
+                    <div id="userSection" style="display:none;">
+                        <span id="userName" class="user-name"></span>
+                        <button id="logoutBtn" class="btn btn-logout">Sair</button>
+                    </div>
+                    <div id="authSection">
+                        <button id="loginBtn" class="btn btn-primary">Entrar</button>
+                        <button id="signupBtn" class="btn btn-signup">Criar conta</button>
+                    </div>
                 </div>
             </div>
         </nav>
 
-        <!-- Login Modal -->
-        <div id="loginModal" class="modal">
-            <div class="modal-content">
-                <h2>Login - Tropa do Cunha Fitness</h2>
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="email">Email:</label>
-                        <input type="email" id="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Senha:</label>
-                        <input type="password" id="password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Entrar</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeLoginModal()">Cancelar</button>
-                </form>
-                <p class="signup-link">Não tem conta? <a href="#" onclick="toggleSignupForm()">Criar conta</a></p>
-
-                <div id="signupForm" class="signup-form" style="display:none; margin-top:20px;">
-                    <h3>Criar Conta</h3>
-                    <form id="registerForm">
-                        <div class="form-group">
-                            <label for="regName">Nome:</label>
-                            <input type="text" id="regName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="regEmail">Email:</label>
-                            <input type="email" id="regEmail" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="regPassword">Senha:</label>
-                            <input type="password" id="regPassword" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="plan">Escolha o Plano:</label>
-                            <select id="plan">
-                                <option value="free">Gratuito</option>
-                                <option value="basic">Básico</option>
-                                <option value="pro">Pro</option>
-                                <option value="premium">Premium</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Criar Conta</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
         <!-- Main Content -->
-        <div id="mainContent" style="display:none;">
+        <main>
             <!-- Hero Section -->
-            <section class="hero">
-                <div class="container">
-                    <h2>Bem-vindo à Plataforma de Treinos Online</h2>
-                    <p>Acesse seus vídeos de treino, nutrição e bem-estar em qualquer hora</p>
+            <section class="hero" id="heroSection">
+                <div class="hero-content">
+                    <p class="hero-subtitle">Musculação online</p>
+                    <h2>Entre para a <span class="highlight">Tropa</span></h2>
+                    <p class="hero-description">Treino exclusivo por exercício e cada da academia com o treino feito.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-hero-primary" onclick="showPlans()">Quero treinar com a Tropa</button>
+                        <button class="btn btn-hero-secondary" onclick="showPlans()">Ver planos</button>
+                    </div>
                 </div>
             </section>
 
-            <!-- Planos Section -->
-            <section class="plans" id="plansSection">
+            <!-- Como Funciona Section -->
+            <section class="como-funciona">
                 <div class="container">
-                    <h2>Escolha seu Plano</h2>
-                    <div class="plans-grid">
-                        <div class="plan-card">
-                            <h3>Gratuito</h3>
-                            <p class="price">R$ 0</p>
-                            <ul>
-                                <li>✓ Acesso limitado</li>
-                                <li>✓ 3 vídeos por semana</li>
-                                <li>✗ Suporte limitado</li>
-                            </ul>
-                            <button class="btn btn-secondary" onclick="selectPlan('free')">Selecionar</button>
+                    <h2>Como Funciona</h2>
+
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-icon">📋</div>
+                            <div class="step-number">01</div>
+                            <h3>Escolha seu plano</h3>
+                            <p>Acesso completo a todos os vídeos de treino personalizados</p>
                         </div>
+
+                        <div class="step">
+                            <div class="step-icon">🧬</div>
+                            <div class="step-number">02</div>
+                            <h3>Abra o treino do dia</h3>
+                            <p>Cada treino traz os exercícios, as séries, as repetições e o descanso.</p>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-icon">🏆</div>
+                            <div class="step-number">03</div>
+                            <h3>Marque como concluído</h3>
+                            <p>Vá riscando os exercícios e acompanhe quantas vezes você já treinou.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Plans Section -->
+            <section class="plans" id="plansSection" style="display:none;">
+                <div class="container">
+                    <h2>Planos</h2>
+                    <p class="plans-subtitle">Todos os planos dão acesso completo aos treinos. Muda só o tempo e o valor.</p>
+
+                    <div class="plans-grid">
+                        <!-- Mensal -->
                         <div class="plan-card">
                             <h3>Mensal</h3>
-                            <p class="price">R$ 55/mês</p>
-                            <ul>
-                                <li>✓ Acesso completo</li>
-                                <li>✓ Todos os vídeos</li>
-                                <li>✓ Treino personalizado</li>
+                            <p class="price">R$ 55<span class="period">/mês</span></p>
+                            <ul class="plan-features">
+                                <li>✓ Acesso a todos os treinos da Tropa</li>
+                                <li>✓ Séries, repetições e descanso de cada exercício</li>
+                                <li>✓ Registro dos treinos que você concluiu</li>
                                 <li>✓ Suporte por email</li>
                             </ul>
-                            <button class="btn btn-primary" onclick="selectPlan('monthly')">Selecionar</button>
+                            <button class="btn btn-plan" onclick="selectPlan('monthly')">Quero o plano Mensal</button>
                         </div>
+
+                        <!-- Trimestral -->
                         <div class="plan-card featured">
-                            <span class="badge">Mais Economia</span>
+                            <span class="plan-badge">Mais Economia</span>
                             <h3>Trimestral</h3>
-                            <p class="price">R$ 120 <span style="font-size: 14px; color: #5f6368;">(R$40/mês)</span></p>
-                            <ul>
-                                <li>✓ Tudo do Mensal</li>
+                            <p class="price">R$ 120<span class="period"> a cada 3 meses</span></p>
+                            <p class="plan-savings">Equivale a R$ 40 por mês</p>
+                            <ul class="plan-features">
+                                <li>✓ Tudo do plano Mensal</li>
                                 <li>✓ 27% de economia</li>
                                 <li>✓ Planos personalizados</li>
                                 <li>✓ Suporte prioritário</li>
                             </ul>
-                            <button class="btn btn-primary" onclick="selectPlan('quarterly')">Selecionar</button>
+                            <button class="btn btn-plan" onclick="selectPlan('quarterly')">Quero o plano Trimestral</button>
                         </div>
+
+                        <!-- Anual -->
                         <div class="plan-card">
+                            <span class="plan-badge badge-best">Melhor Valor</span>
                             <h3>Anual</h3>
-                            <p class="price">R$ 365/ano <span style="font-size: 14px; color: #5f6368;">(R$30/mês)</span></p>
-                            <ul>
-                                <li>✓ Tudo do Trimestral</li>
+                            <p class="price">R$ 365<span class="period">/ano</span></p>
+                            <p class="plan-savings">Equivale a R$ 30 por mês</p>
+                            <ul class="plan-features">
+                                <li>✓ Tudo do plano Trimestral</li>
                                 <li>✓ 45% de economia</li>
                                 <li>✓ Consultas nutricionais</li>
                                 <li>✓ Suporte VIP 24/7</li>
                             </ul>
-                            <button class="btn btn-primary" onclick="selectPlan('annual')">Selecionar</button>
+                            <button class="btn btn-plan" onclick="selectPlan('annual')">Quero o plano Anual</button>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Videos Section -->
-            <section class="videos" id="videosSection" style="display:none;">
+            <!-- Dashboard Section (Logged In) -->
+            <section class="dashboard" id="dashboardSection" style="display:none;">
                 <div class="container">
-                    <h2>Seus Treinos</h2>
+                    <h2>Seu Painel</h2>
 
-                    <!-- Categories -->
-                    <div class="categories">
-                        <button class="category-btn active" onclick="filterCategory('all')">Todos</button>
-                        <button class="category-btn" onclick="filterCategory('aerobicos')">Aeróbicos</button>
-                        <button class="category-btn" onclick="filterCategory('musculacao')">Musculação</button>
-                        <button class="category-btn" onclick="filterCategory('yoga')">Yoga</button>
-                        <button class="category-btn" onclick="filterCategory('danca')">Dança</button>
-                        <button class="category-btn" onclick="filterCategory('nutricao')">Nutrição</button>
-                        <button class="category-btn" onclick="filterCategory('em-casa')">Treinos em Casa</button>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>Meu Plano</h3>
+                            <p id="currentPlan">Carregando...</p>
+                            <p id="planExpiry" class="plan-expiry"></p>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <h3>Treinos Completados</h3>
+                            <p id="workoutsCompleted" class="big-number">0</p>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <h3>Próximo Treino</h3>
+                            <button class="btn btn-primary" onclick="showWorkoutModal()">Ver Treino de Hoje</button>
+                        </div>
                     </div>
 
-                    <!-- Videos Grid -->
-                    <div class="videos-grid" id="videosGrid">
-                        <!-- Videos serão carregados aqui via JavaScript -->
+                    <!-- Workouts Grid -->
+                    <div id="workoutsGrid" class="workouts-grid">
+                        <!-- Workouts carregados via JS -->
                     </div>
                 </div>
             </section>
 
-            <!-- Video Player Modal -->
-            <div id="playerModal" class="modal">
-                <div class="modal-content modal-large">
-                    <button class="close-btn" onclick="closePlayer()">×</button>
-                    <div class="video-container">
-                        <iframe id="videoFrame" width="100%" height="600" src=""
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
-                    </div>
-                    <div class="video-info">
-                        <h2 id="videoTitle"></h2>
-                        <p id="videoDescription"></p>
-                    </div>
+            <!-- Questionnaire Section -->
+            <section class="questionnaire" id="questionnaireSection" style="display:none;">
+                <div class="container">
+                    <h2>Avaliação Física</h2>
+                    <p>Responda algumas perguntas para personalizarmos seu treino</p>
+
+                    <form id="questionnaireForm" class="questionnaire-form">
+                        <div class="form-group">
+                            <label>Qual é seu objetivo principal?</label>
+                            <select name="goal" required>
+                                <option value="">Selecione uma opção</option>
+                                <option value="muscle_gain">Ganho de Massa Muscular</option>
+                                <option value="fat_loss">Perda de Gordura</option>
+                                <option value="endurance">Resistência</option>
+                                <option value="general_fitness">Fitness Geral</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantos dias por semana você pode treinar?</label>
+                            <select name="days_per_week" required>
+                                <option value="">Selecione uma opção</option>
+                                <option value="3">3 dias</option>
+                                <option value="4">4 dias</option>
+                                <option value="5">5 dias</option>
+                                <option value="6">6 dias</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Qual é seu nível de experiência?</label>
+                            <select name="experience_level" required>
+                                <option value="">Selecione uma opção</option>
+                                <option value="beginner">Iniciante (menos de 1 ano)</option>
+                                <option value="intermediate">Intermediário (1-3 anos)</option>
+                                <option value="advanced">Avançado (mais de 3 anos)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Algum tipo de lesão ou limitação?</label>
+                            <textarea name="injuries" placeholder="Descreva qualquer lesão ou limitação (opcional)"></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Enviar Avaliação</button>
+                    </form>
                 </div>
+            </section>
+        </main>
+
+        <!-- Login Modal -->
+        <div id="loginModal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('loginModal')">&times;</span>
+                <h2>Entrar</h2>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email:</label>
+                        <input type="email" id="loginEmail" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Senha:</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                </form>
+
+                <div class="form-divider">ou</div>
+
+                <button class="btn btn-secondary btn-block" onclick="toggleForm('loginModal', 'signupModal')">
+                    Criar Conta
+                </button>
+
+                <p id="loginError" class="error-message" style="display:none;"></p>
             </div>
         </div>
 
-        <!-- Welcome Screen (Before Login) -->
-        <div id="welcomeScreen">
-            <section class="welcome-hero">
-                <div class="container">
-                    <h1>Tropa do Cunha Fitness</h1>
-                    <p class="tagline">Sua plataforma de treinos online</p>
-                    <p class="description">Acesse treinos profissionais, nutrição e bem-estar em um único lugar</p>
-                    <button class="btn btn-primary btn-large" onclick="openLoginModal()">Começar Agora</button>
-                </div>
-            </section>
+        <!-- Signup Modal -->
+        <div id="signupModal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('signupModal')">&times;</span>
+                <h2>Criar Conta</h2>
 
-            <section class="features">
-                <div class="container">
-                    <div class="features-grid">
-                        <div class="feature-card">
-                            <h3>📚 Biblioteca Completa</h3>
-                            <p>Acesso a dezenas de vídeos de treino</p>
-                        </div>
-                        <div class="feature-card">
-                            <h3>👨‍🏫 Instrutor Experiente</h3>
-                            <p>Aprenda com profissionais qualificados</p>
-                        </div>
-                        <div class="feature-card">
-                            <h3>📱 Acesso em Qualquer Lugar</h3>
-                            <p>Treina no seu tempo, no seu ritmo</p>
-                        </div>
-                        <div class="feature-card">
-                            <h3>💪 Planos Flexíveis</h3>
-                            <p>Escolha o plano que se adequa a você</p>
-                        </div>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="signupName">Nome:</label>
+                        <input type="text" id="signupName" placeholder="Seu nome" required>
                     </div>
-                </div>
-            </section>
+                    <div class="form-group">
+                        <label for="signupEmail">Email:</label>
+                        <input type="email" id="signupEmail" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPhone">Telefone:</label>
+                        <input type="tel" id="signupPhone" placeholder="(11) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Senha:</label>
+                        <input type="password" id="signupPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword2">Confirmar Senha:</label>
+                        <input type="password" id="signupPassword2" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Criar Conta</button>
+                </form>
+
+                <button class="btn btn-secondary btn-block" onclick="toggleForm('signupModal', 'loginModal')">
+                    Já tem conta? Entrar
+                </button>
+
+                <p id="signupError" class="error-message" style="display:none;"></p>
+            </div>
         </div>
+
+        <!-- Workout Modal -->
+        <div id="workoutModal" class="modal" style="display:none;">
+            <div class="modal-content modal-large">
+                <span class="close" onclick="closeModal('workoutModal')">&times;</span>
+                <h2 id="workoutTitle">Treino do Dia</h2>
+
+                <div id="workoutContent">
+                    <!-- Exercícios carregados via JS -->
+                </div>
+
+                <button class="btn btn-primary btn-block" onclick="completeWorkout()">Marcar Como Completo</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>Tropa do Cunha — treinos de musculação online</p>
+            </div>
+        </footer>
     </div>
 
+    <!-- Scripts -->
+    <script src="config/config.js"></script>
     <script src="js/supabase-client.js"></script>
     <script src="js/stripe-integration.js"></script>
     <script src="js/app.js"></script>
