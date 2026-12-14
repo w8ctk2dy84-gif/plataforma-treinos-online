@@ -15,26 +15,26 @@ const PLANS = {
         priceId: null,
         billingPeriod: 'free'
     },
-    basic: {
-        name: 'Básico',
-        price: 2990, // R$ 29,90 em centavos
+    monthly: {
+        name: 'Mensal',
+        price: 5500, // R$ 55,00 em centavos
         currency: 'BRL',
-        priceId: 'price_1UlnIXGdahPx613s', // Será criado no Stripe
+        priceId: 'price_MENSAL', // Será criado no Stripe
         billingPeriod: 'month'
     },
-    pro: {
-        name: 'Pro',
-        price: 5990, // R$ 59,90 em centavos
+    quarterly: {
+        name: 'Trimestral',
+        price: 12000, // R$ 120,00 em centavos
         currency: 'BRL',
-        priceId: 'price_1UlnIXGdahPx613t',
-        billingPeriod: 'month'
+        priceId: 'price_TRIMESTRAL',
+        billingPeriod: 'quarter'
     },
-    premium: {
-        name: 'Premium',
-        price: 9990, // R$ 99,90 em centavos
+    annual: {
+        name: 'Anual',
+        price: 36500, // R$ 365,00 em centavos
         currency: 'BRL',
-        priceId: 'price_1UlnIXGdahPx613u',
-        billingPeriod: 'month'
+        priceId: 'price_ANUAL',
+        billingPeriod: 'year'
     }
 };
 
