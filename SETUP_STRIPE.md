@@ -13,14 +13,13 @@ pk_test_51UlnIXGdahPx613soz36mkIOliMb9nrA3Qz7yTLK1WKBtcikFG7Z7UNPkoh215D97dVpQFU
 
 ---
 
-## 📊 Planos Configurados
+## 📊 Planos Configurados ✅
 
-| Plano | Preço | Período | Status |
-|-------|-------|---------|--------|
-| **Gratuito** | R$ 0 | - | ✅ Configurado |
-| **Básico** | R$ 29,90 | Mensal | ⏳ Precisa criar produto |
-| **Pro** | R$ 59,90 | Mensal | ⏳ Precisa criar produto |
-| **Premium** | R$ 99,90 | Mensal | ⏳ Precisa criar produto |
+| Plano | Preço | Período | Price ID | Status |
+|-------|-------|---------|----------|--------|
+| **Mensal** | R$ 55,00 | Mensal | `price_1UmWl1K4BGGvuwlZCZ6JU3Yt` | ✅ Pronto |
+| **Trimestral** | R$ 120,00 | 3 meses | `price_1UmY2AK4BGGvuwlZYWNAtkXP` | ✅ Pronto |
+| **Anual** | R$ 365,00 | Anual | `price_1UmY2XK4BGGvuwlZxoiMzmlb` | ✅ Pronto |
 
 ---
 
